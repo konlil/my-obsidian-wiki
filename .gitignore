@@ -1,0 +1,26 @@
+# wiki/ — 知识库数据目录（自动生成，不提交）
+wiki/
+
+# .raw/ — 原始源文件（不提交）
+.raw/
+
+# .vault-meta/ — DragonScale 元数据
+.vault-meta/
+
+# QMD 缓存
+.qmd/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Obsidian
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# Temp
+_src/
+*.log
