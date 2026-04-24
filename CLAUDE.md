@@ -20,17 +20,17 @@
 
 ```
 wiki-engine/
-├── .claude/                  # Claude Code 配置
+├── .claude/                  # Claude Code 配置（工作副本，已改造）
 │   ├── hooks.json            # SessionStart + PostToolUse 自动化
 │   ├── skills/               # 技能文件
 │   │   ├── wiki/             # Wiki 核心操作（原 claude-obsidian）
-│   │   ├── wiki-ingest/      # 源文件摄入（已增强 QMD 查重）
-│   │   ├── wiki-query/       # 知识查询（已重写搜索策略）
+│   │   ├── wiki-ingest/      # 源文件摄入（★已增强 QMD 查重）
+│   │   ├── wiki-query/       # 知识查询（★已重写搜索策略）
 │   │   ├── wiki-lint/        # 健康检查
-│   │   ├── obsidian-cli/     # Obsidian CLI 集成（新增）
+│   │   ├── obsidian-cli/     # Obsidian CLI 集成（★新增）
 │   │   ├── obsidian-markdown/ # Markdown 语法标准
 │   │   ├── obsidian-bases/   # 页面模板
-│   │   ├── json-canvas/      # Canvas 格式（新增）
+│   │   ├── json-canvas/      # Canvas 格式（★新增）
 │   │   ├── defuddle/         # URL 清洗
 │   │   ├── canvas/           # 可视化层
 │   │   ├── autoresearch/     # 自动研究
@@ -38,24 +38,16 @@ wiki-engine/
 │   └── commands/
 │       └── wiki.md           # /wiki 命令入口
 ├── .mcp.json                 # QMD MCP 服务器配置
+├── vendors/                  # 上游仓库（参考/对比用）
+│   ├── claude-obsidian/      # 原始 claude-obsidian（vendor copy）
+│   │   ├── skills/           # 原始 skill 文件（对比改造前后差异）
+│   │   └── ...
+│   └── obsidian-skills/      # kepano/obsidian-skills（git submodule）
+│       └── skills/
+│           ├── obsidian-cli/ # ★新增到 .claude/skills/
+│           ├── json-canvas/  # ★新增到 .claude/skills/
+│           └── ...
 ├── wiki/                     # 知识库（.gitignore 排除）
-│   ├── hot.md                # 热缓存（~500 词，每次会话自动加载）
-│   ├── index.md              # 主索引
-│   ├── overview.md           # 大局概览
-│   ├── log.md                # 操作日志
-│   ├── sources/              # 源文件摘要
-│   ├── entities/             # 实体页
-│   ├── concepts/             # 概念页
-│   ├── domains/              # 领域页
-│   ├── modules/              # 模块页
-│   ├── components/           # 组件页
-│   ├── decisions/            # 技术决策页
-│   ├── dependencies/         # 依赖页
-│   ├── flows/                # 流程页
-│   ├── questions/            # 问答页
-│   ├── comparisons/          # 对比分析页
-│   ├── meta/                 # 元数据页
-│   └── sources/              # 源文件摘要
 ├── .raw/                     # 原始源文件（不可变，.gitignore 排除）
 ├── _templates/               # Obsidian 模板
 ├── _attachments/             # 图片和附件
@@ -64,16 +56,35 @@ wiki-engine/
 └── SETUP.md                  # 安装和配置指南
 ```
 
+### vendors/ 与 .claude/ 的关系
+
+| 目录 | 说明 |
+|------|------|
+| `vendors/claude-obsidian/` | claude-obsidian 原始文件，用于对比和参考 |
+| `vendors/obsidian-skills/` | obsidian-skills 子模块，用于对比和参考 |
+| `.claude/skills/` | **工作副本**，包含所有改造和增强 |
+
+改造的文件（对比 vendors/ 可看差异）：
+- `wiki-query/SKILL.md` — 搜索策略从 Grep 全量扫描改为 QMD+CLI 分层
+- `wiki-ingest/SKILL.md` — 增加 QMD 查重和 ingest 后自动索引
+- `hooks.json` — SessionStart 加工具检测，PostToolUse 加 QMD 更新
+
+新增的文件（来自 obsidian-skills）：
+- `obsidian-cli/SKILL.md`
+- `json-canvas/SKILL.md`
+
 ## 使用方法
 
 ### 1. 初始化知识库
 ```bash
-# 复制到你的代码仓库
-cp -r ~/Projects/wiki-engine/.claude /path/to/your/project/
-cp ~/Projects/wiki-engine/.mcp.json /path/to/your/project/
-cp ~/Projects/wiki-engine/CLAUDE.md /path/to/your/project/
+# 克隆仓库（含子模块）
+git clone --recurse-submodules https://github.com/konlil/my-obsidian-wiki.git
+cd my-obsidian-wiki
 
-# 在项目中初始化 QMD
+# 复制到目标项目
+cp -r .claude/ .mcp.json CLAUDE.md SETUP.md /path/to/your/project/
+
+# 在目标项目中初始化 QMD
 cd /path/to/your/project
 qmd collection add ./wiki --name wiki
 ```
